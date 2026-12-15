@@ -7,7 +7,13 @@ __pycache__/
 .env
 .venv/
 venv/
+*.egg-info/
+.eggs/
+dist/
+build/
 *.m4a
 *.mp3
 *.transcript.txt
 *.download.json
+.pytest_cache/
+

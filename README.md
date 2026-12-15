@@ -63,18 +63,30 @@ chmod +x ingest.sh ingest.py digest.py space_pipeline.sh long_media.sh
 
 brew install ffmpeg yt-dlp
 pipx install mlx-whisper
+
+# Optional: install the CLI entry points into the current environment
+python3 -m pip install -e .
+# then: long-media-cli "URL_OR_FILE" --out-dir ./output --language zh --resume
 ```
 
 **Any AI coding agent:**
 
 Point your agent at `docs/ingest.md` + `docs/digest-template.md`. The pipeline is plain Python + shell — no framework lock-in.
 
+**Packaging smoke check** (no whisper / no network):
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+
 ## Requirements
 
 - macOS Apple Silicon (M-series) — primary tested platform
 - `ffmpeg`, `ffprobe`, `yt-dlp`
-- `mlx_whisper` (`pipx install mlx-whisper`) — default engine
-- Optional: `faster-whisper` (`--engine faster`), OpenAI API (`--engine openai` + `OPENAI_API_KEY`)
+- `mlx_whisper` (`pipx install mlx-whisper`) — preferred engine (`--engine auto`)
+- Optional: `faster-whisper` (auto-fallback when mlx unavailable, or `--engine faster`)
+- Optional: OpenAI API (`--engine openai` + `OPENAI_API_KEY`) — never selected by auto
 - YouTube / X Space download: `--cookies-from-browser chrome` (default) or your browser of choice
 
 **Privacy note:** By default, `ingest.py` and `download_twitter_space.py` pass `--cookies-from-browser chrome` to yt-dlp so authenticated downloads work. That reads cookies from your local Chrome profile on this machine only — nothing is uploaded by this CLI. To disable: `--cookies-from-browser ""` or set an empty value in the shell wrapper.
@@ -104,7 +116,12 @@ Low-level transcribe only:
 ```bash
 python3 transcribe_chunked.py episode.m4a \
   --out episode.transcript.txt \
-  --language zh --engine mlx --segment-sec 600 --resume
+  --language zh --engine auto --segment-sec 600 --resume
+
+# Re-run only hallucinated segments (keeps the rest)
+python3 transcribe_chunked.py episode.m4a \
+  --out episode.transcript.txt \
+  --language zh --engine auto --rerun-segment 0 8
 ```
 
 ## Verified
@@ -121,7 +138,7 @@ See [docs/chunked-local.md](docs/chunked-local.md) for resume/progress details.
 ## Known limitations (v0.2)
 
 - **Long audio only** — designed for >20 min sources; short clips may over-chunk.
-- **mlx intro/outro hallucination** — some Spaces/podcasts repeat lyrics-like garbage in first/last segment; `digest.py prepare` flags these — review or re-run those segments.
+- **mlx intro/outro hallucination** — some Spaces/podcasts repeat lyrics-like garbage in first/last segment; `digest.py prepare` flags these — review or `transcribe_chunked.py --rerun-segment N`.
 - **Bilibili** — uses direct API (yt-dlp 412 workaround); may break if API changes.
 - **Xiaoyuzhou** — scrapes CDN URL from page HTML; SPA changes may require script update.
 - **Digest body** — CLI writes stub + agent prompt only; LLM summary is Agent-driven, not built-in.
@@ -130,12 +147,13 @@ See [docs/chunked-local.md](docs/chunked-local.md) for resume/progress details.
 ## Roadmap
 
 **Ingest**
-- [ ] pyproject.toml + `pip install` entry point
-- [ ] `--engine` auto-detect when mlx unavailable
+- [x] pyproject.toml + `pip install` entry point
+- [x] `--engine` auto-detect when mlx unavailable
 
 **Transcribe**
-- [ ] Optional segment re-run by index (fix hallucinated seg_0/seg_8 without full job)
+- [x] Optional segment re-run by index (fix hallucinated seg_0/seg_8 without full job)
 - [ ] Speaker diarization hook (short files / per-segment)
+
 
 **Digest**
 - [ ] Optional LLM backend behind env flag (opt-in, not default)
