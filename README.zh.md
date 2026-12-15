@@ -106,7 +106,7 @@ MacBook Pro Apple Silicon · mlx · 生产跑通（非每次发版重跑）。
 ## 已知限制（v0.2）
 
 - 面向 **>20 分钟** 长内容；短视频可能过度切段。
-- Space/播客 **首尾段 mlx 幻觉**（重复歌词式文本）— `digest.py` 会标出，需人工跳过或重跑该段。
+- Space/播客 **首尾段 mlx 幻觉**（重复歌词式文本）— `digest.py` 会标出；可用 `transcribe_chunked.py --rerun-segment N` 只重跑该段。
 - B站走 API 绕过 yt-dlp 412，接口变更可能失效。
 - 小宇宙从页面 HTML 抽 CDN，SPA 改版可能要修脚本。
 - **Digest 正文** 不在 CLI 内 — 只出 stub，精华由 Agent 填。
@@ -115,7 +115,7 @@ MacBook Pro Apple Silicon · mlx · 生产跑通（非每次发版重跑）。
 ## 路线图
 
 - [ ] `pip install` 入口
-- [ ] 按 segment index 单段重跑（修幻觉段）
+- [x] 按 segment index 单段重跑（修幻觉段）
 - [ ] 可选 LLM digest（env 开关，默认关）
 
 ## 关于作者

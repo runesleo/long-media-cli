@@ -105,6 +105,11 @@ Low-level transcribe only:
 python3 transcribe_chunked.py episode.m4a \
   --out episode.transcript.txt \
   --language zh --engine mlx --segment-sec 600 --resume
+
+# Re-run only hallucinated segments (keeps the rest)
+python3 transcribe_chunked.py episode.m4a \
+  --out episode.transcript.txt \
+  --language zh --engine mlx --rerun-segment 0 8
 ```
 
 ## Verified
@@ -121,7 +126,7 @@ See [docs/chunked-local.md](docs/chunked-local.md) for resume/progress details.
 ## Known limitations (v0.2)
 
 - **Long audio only** — designed for >20 min sources; short clips may over-chunk.
-- **mlx intro/outro hallucination** — some Spaces/podcasts repeat lyrics-like garbage in first/last segment; `digest.py prepare` flags these — review or re-run those segments.
+- **mlx intro/outro hallucination** — some Spaces/podcasts repeat lyrics-like garbage in first/last segment; `digest.py prepare` flags these — review or `transcribe_chunked.py --rerun-segment N`.
 - **Bilibili** — uses direct API (yt-dlp 412 workaround); may break if API changes.
 - **Xiaoyuzhou** — scrapes CDN URL from page HTML; SPA changes may require script update.
 - **Digest body** — CLI writes stub + agent prompt only; LLM summary is Agent-driven, not built-in.
@@ -134,7 +139,7 @@ See [docs/chunked-local.md](docs/chunked-local.md) for resume/progress details.
 - [ ] `--engine` auto-detect when mlx unavailable
 
 **Transcribe**
-- [ ] Optional segment re-run by index (fix hallucinated seg_0/seg_8 without full job)
+- [x] Optional segment re-run by index (fix hallucinated seg_0/seg_8 without full job)
 - [ ] Speaker diarization hook (short files / per-segment)
 
 **Digest**
