@@ -23,7 +23,8 @@ DEFAULT_FASTER_MODEL = "small"
 HALLUCINATION_PHRASE = "I'm going to do this"
 HALLUCINATION_MIN_REPEATS = 4
 
-ENGINES = ("mlx", "faster", "openai")
+ENGINES = ("auto", "mlx", "faster", "openai")
+DEFAULT_ENGINE = "auto"
 
 
 def _die(msg: str, code: int = 1) -> None:
@@ -42,6 +43,53 @@ def _run(cmd: List[str], *, check: bool = True) -> subprocess.CompletedProcess[s
 
 def _which(name: str) -> Optional[str]:
     return shutil.which(name)
+
+
+def _mlx_available() -> bool:
+    return _which("mlx_whisper") is not None
+
+
+def _faster_available() -> bool:
+    try:
+        import faster_whisper  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+def resolve_engine(requested: str, *, require: bool = True) -> str:
+    """Map --engine to a concrete backend.
+
+    ``auto`` prefers mlx when available, else faster-whisper. Never selects
+    openai unless the user explicitly passed ``--engine openai``.
+    """
+    if requested == "auto":
+        if _mlx_available():
+            return "mlx"
+        if _faster_available():
+            if require:
+                _log("mlx_whisper unavailable; falling back to faster-whisper")
+            return "faster"
+        if require:
+            _die(
+                "No transcription engine available. Install mlx-whisper "
+                "(pipx install mlx-whisper) or faster-whisper "
+                "(pip install faster-whisper). "
+                "OpenAI is only used when you pass --engine openai."
+            )
+        return "mlx"
+    if requested == "mlx":
+        if require and not _mlx_available():
+            _die("mlx_whisper not found (pipx install mlx-whisper)")
+        return "mlx"
+    if requested == "faster":
+        if require and not _faster_available():
+            _die("faster_whisper not installed (pip install faster-whisper)")
+        return "faster"
+    if requested == "openai":
+        return "openai"
+    _die(f"Unknown engine: {requested}")
+    raise AssertionError("unreachable")
 
 
 def _require_tools(*names: str) -> None:
@@ -354,8 +402,11 @@ def main() -> None:
     parser.add_argument(
         "--engine",
         choices=ENGINES,
-        default="mlx",
-        help="Transcription backend (default: mlx)",
+        default=DEFAULT_ENGINE,
+        help=(
+            "Transcription backend: auto (prefer mlx, else faster-whisper), "
+            "mlx, faster, or openai (default: auto)"
+        ),
     )
     parser.add_argument("--language", help="Language hint, e.g. zh or en")
     parser.add_argument(
@@ -424,9 +475,9 @@ def main() -> None:
         _die(f"Audio not found: {source}")
 
     _require_tools("ffmpeg", "ffprobe")
-    if args.engine == "mlx" and not args.dry_run:
-        if not _which("mlx_whisper"):
-            _die("mlx_whisper not found")
+    engine = resolve_engine(args.engine, require=not args.dry_run)
+    if args.engine == "auto" and engine != "auto":
+        _log(f"engine=auto → {engine}")
 
     out_path = args.out.expanduser().resolve()
     work_dir = _chunks_dir(out_path)
@@ -445,7 +496,8 @@ def main() -> None:
 
     _log(
         f"source={source.name} duration={duration:.1f}s size={size_bytes} "
-        f"chunked={use_chunks} segments={seg_count} segment_sec={segment_sec}"
+        f"chunked={use_chunks} segments={seg_count} segment_sec={segment_sec} "
+        f"engine={engine}"
     )
 
     if args.rebuild_out and out_path.exists():
@@ -459,7 +511,8 @@ def main() -> None:
             "version": 1,
             "source": str(source),
             "out": str(out_path),
-            "engine": args.engine,
+            "engine": engine,
+            "engine_requested": args.engine,
             "language": args.language,
             "segment_sec": segment_sec,
             "duration_sec": duration,
@@ -502,7 +555,7 @@ def main() -> None:
         try:
             text = _transcribe_one(
                 seg_path,
-                engine=args.engine,
+                engine=engine,
                 language=args.language,
                 mlx_model=args.mlx_model,
                 faster_model=args.faster_model,

@@ -67,8 +67,9 @@ pipx install mlx-whisper
 
 - **Apple Silicon Mac** — 主要验证平台
 - `ffmpeg`、`ffprobe`、`yt-dlp`
-- `mlx_whisper`（`pipx install mlx-whisper`）
-- 可选：`faster-whisper`（`--engine faster`）、OpenAI（`--engine openai` + API key）
+- `mlx_whisper`（`pipx install mlx-whisper`）— `--engine auto` 优先
+- 可选：`faster-whisper`（mlx 不可用时自动回退，或 `--engine faster`）
+- 可选：OpenAI（仅 `--engine openai` + API key；auto 不会选）
 - YouTube / Space 下载默认 `--cookies-from-browser chrome`
 
 **隐私说明：** 默认情况下 `ingest.py` / `download_twitter_space.py` 会让 yt-dlp 读取**本机 Chrome** 的 Cookie（仅本机，CLI 不上传）。不需要时：`--cookies-from-browser ""`。
@@ -110,11 +111,12 @@ MacBook Pro Apple Silicon · mlx · 生产跑通（非每次发版重跑）。
 - B站走 API 绕过 yt-dlp 412，接口变更可能失效。
 - 小宇宙从页面 HTML 抽 CDN，SPA 改版可能要修脚本。
 - **Digest 正文** 不在 CLI 内 — 只出 stub，精华由 Agent 填。
-- 主路径是 Apple Silicon + mlx；其他平台试 `--engine faster`。
+- 主路径是 Apple Silicon + mlx；其他平台用 `--engine auto`（回退 faster）或显式 `--engine faster`。
 
 ## 路线图
 
 - [ ] `pip install` 入口
+- [x] `--engine` 在 mlx 不可用时自动回退
 - [ ] 按 segment index 单段重跑（修幻觉段）
 - [ ] 可选 LLM digest（env 开关，默认关）
 

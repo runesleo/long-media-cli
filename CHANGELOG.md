@@ -6,6 +6,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- `--engine auto` (default): prefer `mlx_whisper`, fall back to `faster-whisper` when mlx is unavailable; OpenAI only with explicit `--engine openai`
+
 ## [0.2.1] - 2026-05-30
 
 ### Fixed
