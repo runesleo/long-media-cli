@@ -6,6 +6,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- `pyproject.toml` with `pip install -e .` console scripts (`long-media`, `long-media-cli`, `long-media-digest`, `long-media-transcribe`)
+- Packaging smoke tests under `tests/` (no transcription)
+
 ## [0.2.1] - 2026-05-30
 
 ### Fixed

@@ -63,11 +63,22 @@ chmod +x ingest.sh ingest.py digest.py space_pipeline.sh long_media.sh
 
 brew install ffmpeg yt-dlp
 pipx install mlx-whisper
+
+# Optional: install the CLI entry points into the current environment
+python3 -m pip install -e .
+# then: long-media-cli "URL_OR_FILE" --out-dir ./output --language zh --resume
 ```
 
 **Any AI coding agent:**
 
 Point your agent at `docs/ingest.md` + `docs/digest-template.md`. The pipeline is plain Python + shell — no framework lock-in.
+
+**Packaging smoke check** (no whisper / no network):
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
 
 ## Requirements
 
@@ -130,12 +141,13 @@ See [docs/chunked-local.md](docs/chunked-local.md) for resume/progress details.
 ## Roadmap
 
 **Ingest**
-- [ ] pyproject.toml + `pip install` entry point
+- [x] pyproject.toml + `pip install` entry point
 - [ ] `--engine` auto-detect when mlx unavailable
 
 **Transcribe**
 - [ ] Optional segment re-run by index (fix hallucinated seg_0/seg_8 without full job)
 - [ ] Speaker diarization hook (short files / per-segment)
+
 
 **Digest**
 - [ ] Optional LLM backend behind env flag (opt-in, not default)
