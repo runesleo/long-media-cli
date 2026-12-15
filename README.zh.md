@@ -59,9 +59,20 @@ chmod +x ingest.sh ingest.py digest.py
 
 brew install ffmpeg yt-dlp
 pipx install mlx-whisper
+
+# 可选：安装 CLI 入口到当前环境
+python3 -m pip install -e .
+# 然后: long-media-cli "URL_OR_FILE" --out-dir ./output --language zh --resume
 ```
 
 任何 AI Agent 读 `docs/ingest.md` 即可接入，无框架绑定。
+
+**打包冒烟检查**（不跑 whisper / 不联网）：
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
 
 ## 环境要求
 
@@ -114,9 +125,10 @@ MacBook Pro Apple Silicon · mlx · 生产跑通（非每次发版重跑）。
 
 ## 路线图
 
-- [ ] `pip install` 入口
+- [x] `pip install` 入口（`pyproject.toml` + `long-media-cli`）
 - [x] 按 segment index 单段重跑（修幻觉段）
 - [ ] 可选 LLM digest（env 开关，默认关）
+
 
 ## 关于作者
 

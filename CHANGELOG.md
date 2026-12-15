@@ -7,6 +7,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- `pyproject.toml` with `pip install -e .` console scripts (`long-media`, `long-media-cli`, `long-media-digest`, `long-media-transcribe`)
+- Packaging smoke tests under `tests/` (no transcription)
 - `transcribe_chunked.py --rerun-segment INDEX...` — re-transcribe selected segments and replace their blocks in the master transcript without a full job
 
 ## [0.2.1] - 2026-05-30
