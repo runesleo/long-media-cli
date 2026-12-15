@@ -73,8 +73,9 @@ Point your agent at `docs/ingest.md` + `docs/digest-template.md`. The pipeline i
 
 - macOS Apple Silicon (M-series) — primary tested platform
 - `ffmpeg`, `ffprobe`, `yt-dlp`
-- `mlx_whisper` (`pipx install mlx-whisper`) — default engine
-- Optional: `faster-whisper` (`--engine faster`), OpenAI API (`--engine openai` + `OPENAI_API_KEY`)
+- `mlx_whisper` (`pipx install mlx-whisper`) — preferred engine (`--engine auto`)
+- Optional: `faster-whisper` (auto-fallback when mlx unavailable, or `--engine faster`)
+- Optional: OpenAI API (`--engine openai` + `OPENAI_API_KEY`) — never selected by auto
 - YouTube / X Space download: `--cookies-from-browser chrome` (default) or your browser of choice
 
 **Privacy note:** By default, `ingest.py` and `download_twitter_space.py` pass `--cookies-from-browser chrome` to yt-dlp so authenticated downloads work. That reads cookies from your local Chrome profile on this machine only — nothing is uploaded by this CLI. To disable: `--cookies-from-browser ""` or set an empty value in the shell wrapper.
@@ -104,7 +105,7 @@ Low-level transcribe only:
 ```bash
 python3 transcribe_chunked.py episode.m4a \
   --out episode.transcript.txt \
-  --language zh --engine mlx --segment-sec 600 --resume
+  --language zh --engine auto --segment-sec 600 --resume
 ```
 
 ## Verified
@@ -131,7 +132,7 @@ See [docs/chunked-local.md](docs/chunked-local.md) for resume/progress details.
 
 **Ingest**
 - [ ] pyproject.toml + `pip install` entry point
-- [ ] `--engine` auto-detect when mlx unavailable
+- [x] `--engine` auto-detect when mlx unavailable
 
 **Transcribe**
 - [ ] Optional segment re-run by index (fix hallucinated seg_0/seg_8 without full job)
