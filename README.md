@@ -129,16 +129,37 @@ See [docs/chunked-local.md](docs/chunked-local.md) for resume/progress details.
 
 ## Roadmap
 
+Let a new user transcribe a long recording locally and repair one bad segment without starting over.
+
+### Now
+
+- [ ] Install in a clean environment, open help and transcribe a short fixture. Check the selected engine and output location.
+- [ ] Make local engine failures actionable without calling a paid service by default. Rerun one segment and check other timestamps and text are unchanged.
+
+Verify the same revision against these checks. Where a candidate already exists, test it before starting another implementation.
+
+### Next
+
+Evaluate diarization on a labeled short fixture if repeated multi-speaker failures justify it.
+
+### Later
+
+Keep any model-based digest explicitly opt-in.
+
+### Previous milestones and proposals
+
+Unscheduled ideas below need evidence of demand.
+
 **Ingest**
-- [ ] pyproject.toml + `pip install` entry point
-- [ ] `--engine` auto-detect when mlx unavailable
+- pyproject.toml + `pip install` entry point
+- `--engine` auto-detect when mlx unavailable
 
 **Transcribe**
-- [ ] Optional segment re-run by index (fix hallucinated seg_0/seg_8 without full job)
-- [ ] Speaker diarization hook (short files / per-segment)
+- Optional segment re-run by index (fix hallucinated seg_0/seg_8 without full job)
+- Speaker diarization hook (short files / per-segment)
 
 **Digest**
-- [ ] Optional LLM backend behind env flag (opt-in, not default)
+- Optional LLM backend behind env flag (opt-in, not default)
 
 ## About the author
 
