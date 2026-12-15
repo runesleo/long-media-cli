@@ -15,7 +15,7 @@ Do **not** run whole-file whisper on 90+ minute audio.
 python3 transcribe_chunked.py SOURCE_AUDIO \
   --out OUTPUT.txt \
   --language zh \
-  --engine mlx \
+  --engine auto \
   --resume
 ```
 
@@ -24,7 +24,7 @@ python3 transcribe_chunked.py SOURCE_AUDIO \
 | Flag | Default | Notes |
 |------|---------|-------|
 | `--segment-sec` | 600 | Spaces often **480** (8 min) |
-| `--engine` | mlx | `mlx` \| `faster` \| `openai` |
+| `--engine` | auto | `auto` (prefer mlx, else faster-whisper) \| `mlx` \| `faster` \| `openai` — auto never picks openai |
 | `--resume` | off | Skip `done` segments in manifest |
 | `--rerun-segment` | off | Re-transcribe only listed indices (e.g. `0 8`); replaces those blocks in `--out` |
 | `--dry-run` | off | ffmpeg split + manifest only |

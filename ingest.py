@@ -296,7 +296,7 @@ def ingest(
     out_dir: Path,
     slug: Optional[str] = None,
     language: str = "zh",
-    engine: str = "mlx",
+    engine: str = "auto",
     segment_sec: Optional[int] = None,
     prefer_subs: bool = True,
     subs_only: bool = False,
@@ -464,7 +464,12 @@ def main() -> None:
     parser.add_argument("--out-dir", type=Path, help="Output directory")
     parser.add_argument("--slug", help="Output filename slug")
     parser.add_argument("--language", default="zh")
-    parser.add_argument("--engine", default="mlx", choices=["mlx", "faster", "openai"])
+    parser.add_argument(
+        "--engine",
+        default="auto",
+        choices=["auto", "mlx", "faster", "openai"],
+        help="Transcription backend: auto (prefer mlx, else faster-whisper), mlx, faster, or openai",
+    )
     parser.add_argument("--segment-sec", type=int, help="Chunk size (default: space=480 else 600)")
     parser.add_argument("--prefer-subs", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--subs-only", action="store_true", help="Only fetch subtitles, no whisper")

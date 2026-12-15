@@ -9,6 +9,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - `pyproject.toml` with `pip install -e .` console scripts (`long-media`, `long-media-cli`, `long-media-digest`, `long-media-transcribe`)
 - Packaging smoke tests under `tests/` (no transcription)
+- `--engine auto` (default): prefer `mlx_whisper`, fall back to `faster-whisper` when mlx is unavailable; OpenAI only with explicit `--engine openai`
 - `transcribe_chunked.py --rerun-segment INDEX...` — re-transcribe selected segments and replace their blocks in the master transcript without a full job
 
 ## [0.2.1] - 2026-05-30
